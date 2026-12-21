@@ -221,3 +221,22 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PalmVector - Local development
+.vscode/
+
+# Private datasets and participant samples
+/datasets/*
+!/datasets/.gitkeep
+
+# Trained models
+/models/*
+!/models/.gitkeep
+
+# Local experimental outputs
+/outputs/
+/recordings/
+/captures/
+
+# Local configuration
+config.local.json

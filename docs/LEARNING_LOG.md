@@ -101,3 +101,51 @@ contribute substantially to the observed instability.
 - [ ] Detection versus tracking
 - [ ] Median and percentile latency
 - [ ] Statistical independence
+
+## 2026-12-23 | Anatomical Feature Engineering
+
+### Implemented
+
+- Palm-relative finger elevation
+- Lateral deviation
+- Finger compactness
+- Handedness normalization
+- Normalized proximal finger direction vectors
+- 31-dimensional anatomical feature representation
+
+### Design decision
+
+The initial 27-dimensional representation used elevation
+and lateral angles.
+
+The ML representation was revised to 31 dimensions using
+unit direction vectors to avoid angular wraparound and
+undefined lateral angles near perpendicular orientations.
+
+The original angular measurements remain available for
+experimental analysis and interpretation.
+
+### Automated validation
+
+- 30 automated tests passed.
+- 299 recorded frames evaluated.
+- 299 valid anatomical feature vectors.
+- Zero invalid geometry results.
+- Zero handedness mismatches.
+- Feature schema: anatomical31-v1.
+
+### Limitations
+
+Validation currently covers two right-hand open-palm
+recordings. Additional gestures, physical left-hand
+samples and independent participants remain to be tested.
+
+### Viva revision
+
+- [ ] Unit vector normalization
+- [ ] Angular wraparound
+- [ ] Geometric singularities
+- [ ] Finger compactness using chord-to-path ratio
+- [ ] Handedness normalization
+- [ ] Feature dimensionality reduction
+- [ ] Feature engineering versus raw coordinates

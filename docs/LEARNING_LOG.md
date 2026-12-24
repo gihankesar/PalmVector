@@ -149,3 +149,15 @@ samples and independent participants remain to be tested.
 - [ ] Handedness normalization
 - [ ] Feature dimensionality reduction
 - [ ] Feature engineering versus raw coordinates
+
+## December 24, 2026 — Handedness, detection and gesture direction
+
+- Reflecting the left hand's local Z direction reduced the mean cross-hand angle gap from 22.94° to 7.58° for the first open-palm pair, 27.57° to 9.99° for the repeat and 151.26° to 13.03° for the fist pair. These are descriptive results from one participant.
+- Two open-palm recordings were initially labelled as fists. Exclude them from training until their metadata is corrected. Future collection should include a pose preview and an accept or retake option.
+- A 12-setting sweep used 450 unique frames across three clips. All settings detected every open-palm frame and produced zero detections on the no-hand clip. With presence and tracking set to 0.5, reducing detection confidence from 0.4 to 0.2 moved the first fist detection from 981 to 861 ms into the clip and increased coverage from 121 to 124 of 150 frames. Validate 0.2 on new clips before selecting a final setting.
+- For the right-hand thumb clips, mean screen Y was −0.947 for up and +0.831 for down. The middle finger's mean compactness also differed (0.306 vs 0.785). A classifier could learn grip differences instead of direction.
+- Compare a seven-shape classifier with a separate thumb direction decision against a single eight-class model using 33 features. Keep sideways or unreliable thumb directions unassigned. No classifier accuracy claim yet.
+- Vocabulary: Open Palm, Fist, Point, V Sign, Four Fingers, Thumbs Up, Thumbs Down and OK Sign. Plan customizable communication messages.
+- Next: guided collection with separate fields for gesture, hand, participant, trial and lighting. Keep related frames together during evaluation.
+
+Viva topics: selective rotation invariance, shortcut learning, initial acquisition versus tracking, and paired experiments.

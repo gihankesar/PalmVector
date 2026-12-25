@@ -161,3 +161,69 @@ samples and independent participants remain to be tested.
 - Next: guided collection with separate fields for gesture, hand, participant, trial and lighting. Keep related frames together during evaluation.
 
 Viva topics: selective rotation invariance, shortcut learning, initial acquisition versus tracking, and paired experiments.
+
+## 2026-12-25 | Guided dataset collection and separability
+
+### Engineering contributions
+
+- Implemented guided gesture collection.
+- Added participant, session and trial identification.
+- Implemented acceptance, retake and skip functionality.
+- Developed acquisition-aware recording.
+- Added minimum sample quality requirements.
+- Implemented automated gesture separability analysis.
+
+### Pilot dataset
+
+- Participant: P001
+- Session: S04
+- Hand: Right
+- Lighting: Normal
+- Accepted trials: 8
+- Usable frames: 346
+- Excluded acquisition frames: 22
+- Excluded retakes: 1
+
+### Experimental results
+
+All 28 gesture pairs were compared using the central
+90 percent ranges of 31 anatomical features.
+
+Thumbs Up and Thumbs Down exhibited the lowest
+anatomical feature separation, with only 6 of 31
+features having non-overlapping central ranges.
+
+In the previous experiment, the same gesture pair
+showed separation in 24 of 31 features.
+
+This variability highlights the risk of learning
+incidental posture differences.
+
+Camera-relative thumb direction produced the expected
+vertical sign in all 85 accepted thumb frames.
+
+### Architecture decision
+
+Investigate a hierarchical recognition architecture
+using seven anatomical shape classes and a separate
+orientation decision for extended-thumb gestures.
+
+Retain a 33-dimensional classifier as an experimental
+comparison.
+
+### Limitations
+
+The pilot contains one accepted trial per gesture
+from one participant. Classification accuracy and
+generalization have not yet been established.
+
+### Viva revision
+
+- [ ] Gesture separability
+- [ ] Percentile distributions
+- [ ] Shortcut learning
+- [ ] Selection bias
+- [ ] Class imbalance
+- [ ] Data leakage
+- [ ] Hierarchical classification
+- [ ] Selective rotation invariance

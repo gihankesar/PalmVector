@@ -227,3 +227,211 @@ generalization have not yet been established.
 - [ ] Data leakage
 - [ ] Hierarchical classification
 - [ ] Selective rotation invariance
+
+## 2026-12-26 | Structured dataset engineering
+
+### Engineering contributions
+
+- Implemented deterministic dataset preparation.
+- Added trial-level quality validation.
+- Implemented balanced frame selection.
+- Preserved participant, session and trial identifiers.
+- Added duplicate and incomplete trial detection.
+- Separated anatomical shape and gesture labels.
+
+### Dataset summary
+
+| Property | Value |
+|---|---:|
+| Participant | P001 |
+| Session | S05 |
+| Gesture classes | 8 |
+| Anatomical shape classes | 7 |
+| Hands | 2 |
+| Rounds per hand | 2 |
+| Accepted trials | 32 |
+| Selected frames per trial | 10 |
+| Total selected frames | 320 |
+| Missing thumb projections | 0 |
+| Longest acquisition | 495 ms |
+
+### Engineering decisions
+
+Select ten evenly distributed valid frames from each
+accepted trial to reduce unequal weighting caused by
+different frame rates.
+
+Preserve trial identifiers so that correlated frames
+remain together during machine learning evaluation.
+
+Retain the original 31 anatomical features alongside
+two screen-relative thumb direction components.
+
+### Limitations
+
+The dataset contains a single participant under normal
+lighting. Consecutive frames remain statistically
+dependent.
+
+### Viva revision
+
+- [ ] Deterministic sampling
+- [ ] Temporal correlation
+- [ ] Dataset balancing
+- [ ] Group-aware evaluation
+- [ ] Data leakage prevention
+
+
+## 2026-12-27 | Machine learning and hybrid classification
+
+### Objective
+
+Investigate whether anatomical hand configuration
+and camera-relative orientation should be classified
+jointly or through separate decision stages.
+
+### Implemented architectures
+
+| Architecture | Representation | Classifier |
+|---|---|---|
+| A | 31 anatomical features | Logistic Regression |
+| B | 33 combined features | Logistic Regression |
+| C | 31 anatomical features and orientation rule | Hybrid |
+
+### Experimental protocol
+
+- Participant P001
+- Training session S05
+- Validation session S06
+- Both physical hands
+- Normal lighting
+- 32 training trials
+- 32 validation trials
+- 640 selected frames across both sessions
+- One median feature vector per trial
+- Standardization fitted exclusively on training data
+
+### Baseline classification
+
+| Metric | 31D | 33D |
+|---|---:|---:|
+| Correct validation trials | 32/32 | 32/32 |
+| Accuracy | 100% | 100% |
+| Macro-F1 | 1.000 | 1.000 |
+
+### Acquisition investigation
+
+The longest acquisition in S06 was 2140 ms.
+
+Inspection identified 59 handedness mismatches and
+6 missing detections before successful acquisition.
+
+The result was consistent with presenting the
+unexpected hand during collection.
+
+Acquisition frames were excluded from classification.
+
+### Controlled orientation experiment
+
+Synthetic screen-plane rotations were applied to the
+thumb direction components while preserving anatomical
+features.
+
+The experiment evaluated rotations from 0 to 360
+degrees in five-degree increments, with additional
+exact horizontal direction probes.
+
+The 31-dimensional representation produced unchanged
+predictions throughout the synthetic rotation sweep.
+
+The 33-dimensional representation responded to
+orientation changes but continued assigning gesture
+labels to horizontal thumb configurations.
+
+### Hybrid architecture
+
+The anatomical classifier uses seven shape classes.
+
+Thumbs Up and Thumbs Down are merged into a single
+Extended Thumb shape during training.
+
+A separate geometric decision resolves thumb direction
+using screen-relative components tx and ty.
+
+- Thumbs Up when ty < -abs(tx)
+- Thumbs Down when ty > abs(tx)
+- Unknown otherwise
+
+The provisional angular acceptance boundary is
+45 degrees from the vertical axis.
+
+Class-balanced logistic regression compensates for
+the increased number of Extended Thumb examples.
+
+### Architecture comparison
+
+| Experiment | 31D | 33D | Hybrid |
+|---|---:|---:|---:|
+| Recorded validation | 32/32 | 32/32 | 32/32 |
+| Synthetic 180-degree reversal | 0/8 | 8/8 | 8/8 |
+| Horizontal right rejection | 0/8 | 0/8 | 8/8 |
+| Horizontal left rejection | 0/8 | 0/8 | 8/8 |
+
+Hybrid recorded shape accuracy was 32/32.
+
+No recorded validation gestures were rejected by
+the hybrid classifier.
+
+### Engineering decision
+
+Adopt hybrid classification as the provisional primary
+architecture.
+
+Retain both logistic regression baselines for future
+comparative evaluation.
+
+The hybrid architecture separates anatomical recognition
+from gesture-specific orientation requirements.
+
+### Automated validation
+
+- 53 automated tests passed.
+- Classification comparison completed.
+- Probability rotation curves generated.
+- Trial-level predictions exported for analysis.
+
+### Limitations
+
+- Evaluation contains one participant.
+- Validation contains only four trials per gesture.
+- Synthetic rotations preserve anatomical measurements.
+- Physical orientation robustness remains unverified.
+- Horizontal rejection is explicitly implemented
+  only in the hybrid architecture.
+- General unknown gesture rejection remains unresolved.
+- Validation results informed architecture selection.
+- An independent final test dataset is required.
+- Real-time classification remains to be evaluated.
+
+### Next objectives
+
+- Physical orientation validation
+- Cross-participant evaluation
+- Real-time hybrid inference
+- Temporal prediction stabilization
+- General unknown gesture rejection
+
+### Viva revision
+
+- [ ] Logistic regression
+- [ ] Multiclass softmax probabilities
+- [ ] Feature standardization
+- [ ] Confusion matrices
+- [ ] Precision, recall and macro-F1
+- [ ] Decision boundaries
+- [ ] Class weighting
+- [ ] Shortcut learning
+- [ ] Rotation invariance versus sensitivity
+- [ ] Hybrid machine learning architectures
+- [ ] Open-set recognition
+- [ ] Validation versus independent testing

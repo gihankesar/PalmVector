@@ -435,3 +435,93 @@ from gesture-specific orientation requirements.
 - [ ] Hybrid machine learning architectures
 - [ ] Open-set recognition
 - [ ] Validation versus independent testing
+
+## 2026-12-28 | Real-time hybrid gesture recognition
+
+### Engineering contributions
+
+- Integrated live webcam inference.
+- Implemented real-time anatomical feature extraction.
+- Integrated the hybrid gesture classifier.
+- Added shape probability visualization.
+- Implemented a dedicated high-contrast information panel.
+- Added frame-level prediction logging.
+- Implemented guided physical orientation evaluation.
+- Developed geometry failure diagnostics.
+
+### Physical validation
+
+Two guided experiments were conducted using both
+hands and three thumb orientations per hand.
+
+| Metric | Experiment 1 | Experiment 2 |
+|---|---:|---:|
+| Evaluated frames | 350 | 362 |
+| Correct frames | 309 | 361 |
+| Frame-level correctness | 88.29% | 99.72% |
+| Geometry failures | 41 | 0 |
+
+### Failure investigation
+
+The first experiment produced 41 invalid geometry
+frames during the right-hand sideways gesture.
+
+All 75 usable sideways frames across both hands
+were correctly rejected.
+
+The geometry failure was not reproduced during
+the second experiment. Its underlying cause
+remains unresolved.
+
+The second experiment produced one unexpected
+Unknown prediction during the left-hand thumbs-down
+gesture.
+
+The anatomical classifier recognized Extended Thumb
+with a probability of 98.12 percent. The geometric
+orientation rule classified the direction as sideways.
+
+### Runtime performance
+
+| Component | Run 1 median | Run 2 median |
+|---|---:|---:|
+| Camera capture | 2.43 ms | 2.56 ms |
+| Landmark detection | 14.59 ms | 15.04 ms |
+| Features and classification | 1.80 ms | 2.03 ms |
+| Capture through prediction | 19.00 ms | 19.95 ms |
+| Pipeline P95 | 36.47 ms | 37.78 ms |
+
+### Engineering decisions
+
+- Retain existing geometry validation thresholds.
+- Retain the provisional 45-degree orientation rule.
+- Preserve Unknown and Unavailable as distinct states.
+- Retain raw prediction logging for comparison.
+- Investigate temporal stabilization next.
+
+### Limitations
+
+- One participant under controlled conditions.
+- Only three physical thumb orientations evaluated.
+- Consecutive frames are statistically dependent.
+- Physical orientation was instructed without
+  independent angular measurement.
+- Geometry failures require further investigation.
+- General unknown gesture rejection remains incomplete.
+- Display rendering latency is excluded from the
+  reported capture-through-prediction measurement.
+
+### Automated validation
+
+62 automated tests passed.
+
+### Viva revision
+
+- [ ] Real-time inference pipelines
+- [ ] Median and percentile latency
+- [ ] Classification confidence
+- [ ] Confidence calibration
+- [ ] Geometric decision boundaries
+- [ ] Temporal prediction stability
+- [ ] False acceptance and false rejection
+- [ ] Landmark estimation uncertainty

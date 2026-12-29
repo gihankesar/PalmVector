@@ -8,6 +8,7 @@ from pathlib import Path
 from time import perf_counter
 
 import numpy as np
+from palmvector.ml.stability import Filters
 from scripts.collect_guided import measure, FEATURE_NAMES, POSES
 from scripts.evaluate_baseline import ROOT, load
 from palmvector.ml.thumb_hybrid import Hybrid, resolve, THUMB, UNKNOWN
@@ -72,7 +73,16 @@ def panel(view, *lines):
     return np.vstack((view, strip(view.shape[1], *lines)))
 
 
-def main(guided):
+def display_code(filters, tick, detected, code, raw):
+    if raw:
+        return code
+    return filters.update(tick, detected, code)["vote5"]
+
+
+def main(guided, raw=False):
+    raw = raw or guided
+    mode = "Raw" if raw else "Vote5"
+    filters = Filters()
     import cv2 as cv
     from palmvector.vision.camera import Camera
     from palmvector.vision.detector import HandDetector
@@ -89,7 +99,7 @@ def main(guided):
     fps = 0
     with path.open("x", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
-        writer.writerow("timestamp_ms side requested_hand cue expected shape score prediction reason thumb_x thumb_y capture_ms detector_ms prediction_ms pipeline_ms".split())
+        writer.writerow("timestamp_ms side requested_hand cue expected shape score prediction reason thumb_x thumb_y capture_ms detector_ms prediction_ms pipeline_ms display_mode displayed".split())
         try:
             with Camera() as cam, HandDetector() as detector:
                 while True:
@@ -112,6 +122,7 @@ def main(guided):
                     if hands and (len(hands) != 1 or detected not in ("Left","Right")):
                         row["status"] = "ambiguous_hand"
                     label, score, code, reason = predict(model, row)
+                    shown = display_code(filters, tick, detected, code, raw)
                     now = perf_counter()
                     timing = [(t1-t0)*1000,(t2-t1)*1000,(now-t2)*1000,(now-t0)*1000]
                     times.append(timing)
@@ -123,14 +134,15 @@ def main(guided):
                         results.append(hit(expected, code, reason))
                     if active or not guided:
                         writer.writerow([tick, detected, side if guided else "", cue, expected,
-                            label, score, code, reason, row["thumb_x"], row["thumb_y"], *timing])
+                            label, score, code, reason, row["thumb_x"], row["thumb_y"], *timing, mode, shown])
                     view = cv.flip(image, 1)
                     prompt = "Q to exit"
                     if guided:
                         state = "SPACE to start" if start is None else ("HOLD" if active else "Get ready")
                         prompt = f"{index+1}/6   {side} thumb {cue}   |   {state}   |   Q exit"
-                    title = f"{name(code)}   {detected}   {reason.replace('_', ' ')}"
-                    detail = f"Shape: {name(label)}  {score:.0%}" if score is not None else "Show one hand"
+                    title = f"{name(shown)}   {detected}   |   {mode}"
+                    detail = (f"Raw: {name(code)}    Shape: {name(label)} {score:.0%}"
+                              if score is not None else reason.replace("_", " "))
                     stats = f"{fps:.1f} FPS    Detector {timing[1]:.1f} ms    Prediction {timing[2]:.1f} ms"
                     cv.imshow(WINDOW, panel(view, title, detail, stats, prompt))
                     key = cv.waitKey(1) & 255
@@ -151,4 +163,6 @@ def main(guided):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--guided", action="store_true")
-    main(parser.parse_args().guided)
+    parser.add_argument("--raw", action="store_true", help="Disable Vote5. Guided runs always use raw predictions.")
+    args = parser.parse_args()
+    main(args.guided, args.raw)

@@ -525,3 +525,44 @@ orientation rule classified the direction as sideways.
 - [ ] Temporal prediction stability
 - [ ] False acceptance and false rejection
 - [ ] Landmark estimation uncertainty
+## 2026-12-29 | Temporal stability and continuous transitions
+
+P001 performed eight gestures with both hands using the S05-trained hybrid.
+The static run contained 16 holds and 938 frames. Raw and EMA100 matched
+every frame. Vote5 matched 96.2% and Hold120 matched 92.2%, including
+startup waits in the denominator. No method missed a hold. Gaps of 346 ms
+and 283 ms during fists triggered resets. Their cause remains unknown.
+
+### Continuous evaluation
+
+Each hand followed the same nine cues, giving 16 transitions in total.
+The onset metric uses the first frame of a correct run lasting at least
+150 ms. Cue times include reaction and movement. Paired delays compare
+each method with raw on the same transition.
+
+| Method | Median paired delay (ms) | Other pose frames | No label frames | Late changes |
+|---|---:|---:|---:|---:|
+| Raw | 0 | 41 | 32 | 6 |
+| Vote5 | 64.5 | 28 | 53 | 0 |
+| EMA100 | 61 | 40 | 32 | 0 |
+| Hold120 | 128.5 | 23 | 63 | 0 |
+
+All methods reached all targets. Neither continuous run had a gap above
+200 ms. Other poses exclude the previous and target labels. No label
+includes Pending, Unknown and Unavailable. Late changes count switches
+after 1.2 seconds. Intermediate poses can be genuine hand movements.
+
+### Decision and limitations
+
+Use Vote5 provisionally for the preview. Require three matching labels
+among the last five frames. Clear history on Unknown, Unavailable,
+hand changes, non-increasing timestamps or gaps above 200 ms.
+Preserve raw labels in logs and guided evaluation. Keep communication
+activation separate. Repeat with different cue orders and participants
+before generalizing. Measure stale labels during transitions next.
+
+### Viva revision
+
+- [ ] Majority voting and exponential decay
+- [ ] Latency versus stability
+- [ ] Paired comparisons and correlated frames

@@ -566,3 +566,78 @@ before generalizing. Measure stale labels during transitions next.
 - [ ] Majority voting and exponential decay
 - [ ] Latency versus stability
 - [ ] Paired comparisons and correlated frames
+
+## 2026-12-30 | Gesture-to-speech communication
+
+### Engineering contributions
+
+- Implemented configurable gesture-to-message mapping.
+- Integrated offline Windows SAPI5 speech synthesis.
+- Implemented background speech processing.
+- Added deliberate message confirmation.
+- Implemented duplicate message prevention.
+- Added speech enable and disable controls.
+- Added message release diagnostics.
+
+### Communication architecture
+
+The recognition pipeline consists of:
+
+1. Webcam capture
+2. MediaPipe landmark detection
+3. Anatomical feature extraction
+4. Hybrid gesture classification
+5. Vote5 temporal stabilization
+6. Deliberate activation
+7. Text and offline speech output
+
+### Confirmation duration experiment
+
+Previously recorded static gesture predictions were
+replayed using three confirmation durations.
+
+| Duration | Correct | Wrong | Missed |
+|---|---:|---:|---:|
+| 400 ms | 16 | 0 | 0 |
+| 600 ms | 16 | 0 | 0 |
+| 800 ms | 16 | 0 | 0 |
+
+All configurations successfully activated the
+intended messages during independent static holds.
+
+### Engineering decisions
+
+- Retain 600 ms confirmation provisionally.
+- Require 400 ms of continuous hand absence to rearm.
+- Require agreement between raw and stabilized labels.
+- Reset confirmation after tracking interruptions.
+- Separate speech processing from webcam inference.
+- Store customizable messages in JSON.
+- Keep speech optional and offline.
+
+### Automated validation
+
+87 tests passed in 2.98 seconds.
+
+Offline speech synthesis was successfully tested
+on the development machine.
+
+### Limitations
+
+- Speech integration currently targets Windows.
+- Available voices depend on installed system voices.
+- Confirmation replay evaluated independent holds.
+- Extended accidental activation testing is pending.
+- Speech latency has not been quantitatively measured.
+- Cross-participant communication testing is pending.
+
+### Viva revision
+
+- [ ] Finite state machines
+- [ ] Event-driven programming
+- [ ] Background processing
+- [ ] Threads versus subprocesses
+- [ ] Blocking versus non-blocking operations
+- [ ] Debouncing and duplicate prevention
+- [ ] JSON configuration
+- [ ] Offline speech synthesis

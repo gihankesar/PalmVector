@@ -641,3 +641,59 @@ on the development machine.
 - [ ] Debouncing and duplicate prevention
 - [ ] JSON configuration
 - [ ] Offline speech synthesis
+
+## 2027-01-01 | Desktop application integration
+
+### Engineering contributions
+
+- Developed a CustomTkinter desktop application.
+- Integrated the real-time hybrid recognition pipeline.
+- Integrated Vote5 temporal stabilization.
+- Implemented asynchronous camera processing.
+- Added camera start and stop controls.
+- Integrated offline speech controls.
+- Added editable and persistent gesture phrases.
+- Implemented temporary communication history.
+- Added a Windows application launcher.
+
+### Interface validation
+
+Physical testing confirmed successful operation of
+the desktop interface and communication workflow.
+
+An observed live processing rate of 27 FPS was
+recorded during demonstration testing.
+
+### Architecture decisions
+
+- Separate camera processing from the GUI thread.
+- Retain only the latest preview frame.
+- Preserve confirmed communication events independently.
+- Store customized phrases separately from defaults.
+- Keep communication history in memory.
+- Initialize camera and speech in the disabled state.
+
+### Automated validation
+
+92 automated tests passed in 4.17 seconds.
+
+### Limitations
+
+- Recognition model currently trained on one participant.
+- Cross-participant generalization remains unverified.
+- Environmental robustness requires controlled testing.
+- Minor interface scaling improvements remain possible.
+
+### Engineering decision
+
+Freeze nonessential interface development until
+the remaining proposal requirements are satisfied.
+
+### Viva revision
+
+- [ ] Multithreading
+- [ ] Producer-consumer architecture
+- [ ] Thread-safe queues
+- [ ] Event-driven programming
+- [ ] Separation of concerns
+- [ ] Application state management

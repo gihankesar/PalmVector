@@ -697,3 +697,94 @@ the remaining proposal requirements are satisfied.
 - [ ] Event-driven programming
 - [ ] Separation of concerns
 - [ ] Application state management
+
+## 2027-01-02 | Cross-participant validation
+
+### Objective
+
+Evaluate whether the existing gesture recognition
+model generalizes to a previously unseen participant
+without retraining.
+
+### Experimental protocol
+
+- Training participant P001
+- Training session S05
+- Evaluation participant P002
+- Evaluation session S01
+- Eight predefined gestures
+- Both physical hands
+- Two repetitions per gesture per hand
+- Normal lighting
+- Unchanged hybrid classification architecture
+
+### Dataset collection
+
+| Metric | Result |
+|---|---:|
+| Total attempts | 39 |
+| Accepted trials | 32 |
+| Retakes | 7 |
+| Skipped trials | 0 |
+| Acceptance rate | 82.05% |
+| Usable frames in accepted trials | 1920 |
+| Selected feature rows | 320 |
+
+Retakes were requested due to observed participant
+movement and difficulty maintaining instructed poses.
+Individual retake causes were not independently verified.
+
+### Recognition results
+
+| Metric | Result |
+|---|---:|
+| Right-hand accuracy | 16/16 |
+| Left-hand accuracy | 16/16 |
+| Overall accepted-trial accuracy | 100% |
+| Macro F1-score | 1.000 |
+| Unknown predictions | 0 |
+| Misclassifications | 0 |
+
+All eight gesture classes achieved four correct
+predictions from four accepted evaluation trials.
+
+### Findings
+
+The P001-trained classifier successfully recognized
+all accepted P002 gesture trials without retraining.
+
+The results provide preliminary evidence of
+cross-participant generalization under controlled
+recording conditions.
+
+### Limitations
+
+- Only one previously unseen participant.
+- Four accepted trials per gesture.
+- Evaluation uses median feature vectors.
+- Retakes may introduce selection bias.
+- Collection includes quality screening.
+- Environmental conditions remain limited.
+- Continuous cross-participant performance
+  has not yet been established.
+
+### Engineering decisions
+
+- Preserve the original P001-only baseline.
+- Retain P002 as a development participant.
+- Reserve additional participants for independent
+  final evaluation.
+- Investigate environmental robustness next.
+
+### Automated validation
+
+97 automated tests passed.
+
+### Viva revision
+
+- [ ] Cross-participant generalization
+- [ ] Selection bias
+- [ ] Confusion matrices
+- [ ] Macro F1-score
+- [ ] Independent evaluation
+- [ ] Inter-participant variability
